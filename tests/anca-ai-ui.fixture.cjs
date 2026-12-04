@@ -1,0 +1,127 @@
+const { app, BrowserWindow } = require('electron');
+const assert = require('node:assert/strict');
+app.setPath('userData', process.env.ANCA_UI_TEST_PROFILE);
+const path = require('node:path');
+const http = require('node:http');
+const server = http.createServer((_, response) => response.end('<html><body><div id="root"></div></body></html>'));
+const deadline = setTimeout(() => { console.error('AI UI fixture timed out'); app.exit(1); }, 25000);
+app.whenReady().then(async () => {
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const window = new BrowserWindow({ show: false, webPreferences: { nodeIntegration: true, contextIsolation: false, backgroundThrottling: false } });
+  window.webContents.on('console-message', (_, level, message) => { if (level >= 2) console.error(message); });
+  await window.loadURL(`http://127.0.0.1:${server.address().port}`);
+  const read = script => window.webContents.executeJavaScript(script);
+  const settle = () => new Promise(resolve => setTimeout(resolve, 100));
+  await read(`(() => {
+    const root=${JSON.stringify(path.resolve(__dirname, '..'))};
+    const fs=require('node:fs');const ts=require(root+'/node_modules/typescript');
+    require.extensions['.tsx']=(module,filename)=>module._compile(ts.transpileModule(fs.readFileSync(filename,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2020,module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true}}).outputText,filename);
+    require.extensions['.ts']=require.extensions['.tsx'];
+    const React=require(root+'/node_modules/react');const {createRoot}=require(root+'/node_modules/react-dom/client');
+    const {AiSettingsDialog}=require(root+'/src/renderer/components/AiSettingsDialog.tsx');
+    const {ModelTrialsPanel}=require(root+'/src/renderer/components/ModelTrialsPanel.tsx');
+    window.config={version:1,revision:0,source:'cockpit',model:'gpt-6.1-sol',thinking:'low'};
+    window.saved=[];window.probes=[];window.runs=[];window.evaluators=[];window.errors=[];
+    window.addEventListener('error',event=>window.errors.push(event.message));
+    window.electronAPI={
+      inspectAncaAi:async source=>({config:structuredClone(window.config),models:(source==='omniroute'&&window.catalogUnavailable?[]:window.bigCatalog?Array.from({length:250},(_,index)=>'combo-'+index):source==='omniroute'?['coder','cx/gpt-6.1-sol']:['gpt-6.1-sol','gpt-6-luna']).map(id=>({id,name:id})),configured:true,warning:source==='omniroute'&&window.catalogUnavailable?'Could not load models from omniroute.':null,endpoint:'http://localhost/v1'}),
+      saveAncaAiConfig:async input=>{window.saved.push(structuredClone(input));window.config={version:1,...input,revision:input.revision+1};return structuredClone(window.config)},
+      probeAncaAi:async selection=>{window.probes.push(structuredClone(selection??window.config));return {ok:true,...(selection??window.config),durationSeconds:0.5,error:null}},
+      listModelTrials:async()=>window.item?[{id:window.item.id,title:window.item.title,createdAt:window.item.createdAt,resultCount:window.item.results.length}]:[],
+      createModelTrial:async input=>{window.item={...input,id:'878105ca-f3e6-42fa-8b03-554f6337b8c8',createdAt:new Date().toISOString(),results:[],comparison:null};return structuredClone(window.item)},
+      getModelTrial:async()=>structuredClone(window.item),
+      runModelTrial:async input=>{window.runs.push({...input,context:window.item.context});const result={id:crypto.randomUUID(),...input,status:'completed',text:'Evidence',error:null,tokens:null,durationSeconds:1};window.item.results.push(result);return result},
+      compareModelTrial:async()=>{window.evaluators.push(structuredClone(window.config));window.item.comparison={...window.config,resultIds:window.item.results.map(result=>result.id),status:'completed',text:'Candidate A and B tied',error:null};return window.item.comparison}
+    };
+    window.uiRoot=createRoot(document.getElementById('root'));
+    window.showSettings=()=>window.uiRoot.render(React.createElement(AiSettingsDialog,{onClose:()=>window.uiRoot.render(null)}));
+    window.showSidebar=()=>{require.extensions['.png']=(module)=>{module.exports={__esModule:true,default:''}};const {Sidebar}=require(root+'/src/renderer/components/Sidebar.tsx');window.uiRoot.render(React.createElement(Sidebar,{activeTab:'dashboard',onTabChange:()=>{},counts:{chatgpt:0,antigravity:0,cards:0},onOpenAiSettings:()=>{},onExport:()=>{},onImport:()=>{},appVersion:'1.0.0'}));};
+    window.showTrials=()=>window.uiRoot.render(React.createElement(ModelTrialsPanel,{models:['coder','cx/gpt-6.1-sol'].map(id=>({id,name:id}))}));
+    window.setField=(label,value)=>{const input=document.querySelector('[aria-label="'+label+'"]');const proto=input.tagName==='SELECT'?HTMLSelectElement.prototype:input.tagName==='TEXTAREA'?HTMLTextAreaElement.prototype:HTMLInputElement.prototype;Object.getOwnPropertyDescriptor(proto,'value').set.call(input,value);input.dispatchEvent(new Event(input.tagName==='SELECT'?'change':'input',{bubbles:true}));};
+    window.clickNamed=label=>{const button=[...document.querySelectorAll('button')].find(button=>button.textContent.trim()===label);if(!button||button.disabled)throw Error('Unavailable button '+label);button.click()};
+    window.showSettings();
+  })()`);
+  await settle();
+  assert.equal(await read('document.querySelector(\'[data-testid="anca-source-status"]\')?.textContent?.trim()'), 'Sẵn sàng');
+  assert.equal(await read('document.querySelector(\'[data-testid="anca-endpoint"]\')?.textContent?.trim()'), 'http://localhost/v1');
+  assert.equal(await read('document.querySelector(\'[data-testid="anca-model-count"]\')?.textContent?.trim()'), '2 model');
+  assert.equal(await read('document.querySelectorAll(\'[data-testid="anca-model-row"]\').length'), 2);
+  await read('document.querySelectorAll(\'[data-testid="anca-model-row"]\')[1].click()');
+  await settle();
+  assert.equal(await read('document.querySelector(\'[aria-label="Model mặc định Anca"]\').value'), 'gpt-6-luna');
+  assert.equal(await read('document.querySelector(\'[aria-label="Nguồn AI Anca"]\').value'), 'cockpit');
+  await read('window.catalogUnavailable=true;window.setField("Nguồn AI Anca","omniroute")');
+  await settle();
+  assert.equal(await read('document.querySelector(\'[aria-label="Nguồn AI Anca"]\').value'), 'omniroute');
+  assert.equal(await read('document.querySelector(\'[aria-label="Model mặc định Anca"]\').disabled'), true);
+  await read('window.catalogUnavailable=false');
+  await read('window.clickNamed("Làm mới")');
+  await settle();
+  assert.equal(await read('document.querySelector(\'[aria-label="Nguồn AI Anca"]\').value'), 'omniroute', 'refresh must stay on the selected provider before saving');
+  assert.equal(await read('document.querySelector(\'[aria-label="Model mặc định Anca"]\').disabled'), false, 'retry recovers the same provider catalog');
+  await read('window.clickNamed("Kiểm tra kết nối")');
+  await settle();
+  assert.equal(await read('window.probes[0].source'), 'omniroute', 'probe must test selected source before saving');
+  assert.equal(await read('window.config.source'), 'cockpit', 'probe must not change default');
+  await read('window.setField("Model mặc định Anca","coder")');
+  await settle();
+  await read('window.clickNamed("Làm mới")');
+  await settle();
+  assert.equal(await read('document.querySelector(\'[aria-label="Model mặc định Anca"]\').value'), 'coder', 'catalog refresh preserves unsaved model choice');
+  await read('window.setField("Model mặc định Anca","coder");window.clickNamed("Lưu mặc định")');
+  await settle();
+  assert.equal(await read('window.saved[0].model'), 'coder');
+  assert.equal(await read('Object.hasOwn(window.saved[0],"version")'), false, 'IPC save must match strict input contract');
+  await read('window.clickNamed("Kiểm tra kết nối")');
+  await settle();
+  assert.equal(await read('window.probes[0].source'), 'omniroute');
+  await read('window.showTrials()');
+  await settle();
+  await read('document.querySelector("summary").click()');
+  await settle();
+  await read('window.setField("Task cần thử","Fix numeric addition");window.setField("Context kiểm thử","Fixed original context");window.setField("Tiêu chí kiểm thử","Return a number")');
+  await settle();
+  await read('window.clickNamed("Chốt task và context")');
+  await settle();
+  assert.equal(await read('document.querySelector(\'[aria-label="Context kiểm thử"]\')'), null, 'frozen context is not editable');
+  await read('window.clickNamed("Thử model")');
+  await settle();
+  await read('window.setField("Model cần kiểm thử","cx/gpt-6.1-sol")');
+  await settle();
+  await read('window.clickNamed("Thử model")');
+  await settle();
+  assert.deepEqual(await read('window.runs.map(run=>[run.model,run.context])'), [['coder','Fixed original context'],['cx/gpt-6.1-sol','Fixed original context']]);
+  await read('window.clickNamed("AI đánh giá 2 kết quả gần nhất")');
+  await settle();
+  assert.equal(await read('window.evaluators[0].model'), 'coder', 'evaluation consumes shared app AI default');
+  await read('window.showSettings()');
+  await settle();
+  assert.equal(await read('document.querySelector(\'[aria-label="Model mặc định Anca"]\').value'), 'coder');
+  await read('window.config={...window.config,revision:window.config.revision+1,thinking:"high"};window.clickNamed("Làm mới")');
+  await settle();
+  assert.equal(await read('document.querySelector(\'[aria-label="Suy luận AI Anca"]\').value'), 'high', 'clean refresh adopts externally saved config');
+  await read(`window.showSettings()`);
+  await settle();
+  await read(`window.bigCatalog=true;window.clickNamed("Làm mới")`);
+  await settle();
+  assert.equal(await read("document.querySelector('[data-testid=anca-model-count]')?.textContent ?? ''"), '250 model', 'Model count must reflect the full loaded catalog');
+  assert.equal(await read("document.querySelectorAll('[data-testid=anca-model-row]').length"), 80, 'Large catalogs must render only one page of model tiles');
+  assert.equal(await read("/^Hiển thị 1–80 \\/ 250 model$/.test(document.querySelector('[data-testid=anca-model-range]')?.textContent?.trim() ?? '')"), true, 'Pagination range must describe the visible window');
+  assert.equal(await read("(document.querySelector('[data-testid=anca-model-outside]')?.textContent ?? '').includes('coder')"), true, 'A selection outside the catalog is surfaced separately from the page');
+  await read('window.clickNamed("Trang sau")');
+  await settle();
+  assert.equal(await read("document.querySelector('[data-testid=anca-model-row]')?.getAttribute('data-model-id')"), 'combo-80', 'Next page must start at the following model');
+  assert.equal(await read("document.querySelectorAll('[data-testid=anca-model-row]').length"), 80, 'Next page keeps the same page size');
+  await read(`window.setField("Tìm model AI Anca","combo-149")`);
+  await settle();
+  assert.equal(await read("[...( [...document.querySelectorAll('select')].find(node=>node.getAttribute('aria-label')==='Model mặc định Anca')?.options ?? [])].some(option=>option.value==='combo-149')"), true, 'Search must reach models beyond the first 100');
+  await read(`window.setField("Model mặc định Anca","combo-149")`);
+  await settle();
+  assert.equal(await read("(document.querySelector('[data-testid=anca-selected-model]')?.textContent ?? '').includes('combo-149')"), true, 'Selected model detail must show the real model id');
+  await read(`window.showSidebar()`);
+  await settle();
+  assert.equal(await read(`[...document.querySelectorAll('button')].some(button=>button.textContent.includes('Cấu hình AI')&&button.textContent.includes('Model & nguồn dùng chung')&&button.getAttribute('aria-haspopup')==='dialog')`), true, 'Sidebar AI entry must explain what it configures');
+  assert.deepEqual(await read('window.errors'), []);
+  console.log('PASS AI UI: separate defaults, strict save, probe, frozen context, two-model comparison');
+  window.destroy();clearTimeout(deadline);server.close();app.exit(0);
+}).catch(error => { console.error(error);clearTimeout(deadline);server.close();app.exit(1); });
