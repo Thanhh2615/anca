@@ -1,0 +1,54 @@
+{
+  "name": "anca",
+  "version": "1.0.0",
+  "description": "Anca - Account & Bank Card",
+  "main": "dist-electron/main/index.js",
+  "type": "module",
+  "scripts": {
+    "test": "node scripts/test.cjs",
+    "dev": "npm run build:phone && npm run build:electron && concurrently -k \"vite\" \"wait-on tcp:51888 && cross-env NODE_ENV=development VITE_DEV_SERVER_URL=http://localhost:51888 electron .\"",
+    "build:renderer": "vite build",
+    "build:phone": "tsc -p tsconfig.phone.json && vite build --config vite.phone.config.ts",
+    "build:electron": "tsc -p tsconfig.electron.json && node scripts/postbuild-electron.cjs",
+    "build": "npm run build:renderer && npm run build:phone && npm run build:electron",
+    "start": "node scripts/start.cjs",
+    "app:dev": "npm run dev"
+  },
+  "keywords": [
+    "chatgpt",
+    "antigravity",
+    "card-manager",
+    "electron",
+    "react"
+  ],
+  "dependencies": {
+    "@node-rs/argon2": "^2.2.2",
+    "clsx": "^2.1.1",
+    "koffi": "^3.3.3",
+    "lucide-react": "^1.16.0",
+    "node-machine-id": "^1.1.12",
+    "qrcode": "^1.5.4",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "sql.js": "^1.12.0",
+    "tailwind-merge": "^2.6.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.1",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "@types/sql.js": "^1.4.9",
+    "@vitejs/plugin-react": "^4.3.4",
+    "autoprefixer": "^10.4.20",
+    "concurrently": "^9.1.2",
+    "cross-env": "^7.0.3",
+    "electron": "^34.2.0",
+    "postcss": "^8.5.1",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.7.3",
+    "vite": "^6.1.0",
+    "wait-on": "^8.0.2"
+  }
+}

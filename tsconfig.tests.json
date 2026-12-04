@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.electron.json",
+  "compilerOptions": { "outDir": ".test-build", "sourceMap": false },
+  "include": ["src/main/**/*", "src/preload/**/*", "src/shared/**/*"]
+}

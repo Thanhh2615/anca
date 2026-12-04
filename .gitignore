@@ -1,0 +1,40 @@
+# Dependencies & build artifacts
+node_modules/
+dist/
+dist-electron/
+dist-phone/
+.test-build/
+*.tsbuildinfo
+
+# Local workspace, verification, review & internal plans
+work/
+.card-flow-review/
+.verification-temp/
+docs/plans/
+static_analysis_semgrep*/
+tests/.tmp-*
+
+# Databases, backups, encrypted local state & secrets
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+*.bak
+*.bak*
+*.enc
+*.anca-vault-recovery
+*.anca-recovery.json
+account-management-backup-*.json
+*.pem
+*.key
+*.p12
+*.pfx
+.env
+.env.*
+
+# Logs, Python bytecode & OS artifacts
+*.log
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
