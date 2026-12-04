@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="theme-color" content="#0c0d11" />
+    <title>Anca Vault — Xác thực an toàn trên iPhone</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div id="app" class="phone-container">
+      <header class="phone-header">
+        <div class="brand">
+          <div class="brand-icon">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <h1 class="phone-title">Anca Vault</h1>
+            <span class="phone-subtitle">Bảo Vệ Kho Thẻ</span>
+          </div>
+        </div>
+        <div id="network-badge" class="badge">
+          <span class="status-dot pulse"></span>
+          <span>Đang kết nối</span>
+        </div>
+      </header>
+
+      <main class="phone-main">
+        <section id="state-card" class="card">
+          <div id="status-icon" class="status-icon">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#818cf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="5" y="2" width="14" height="20" rx="2" ry="2"/>
+              <line x1="12" y1="18" x2="12.01" y2="18"/>
+            </svg>
+          </div>
+          <h2 id="status-heading" class="status-heading">Đang xử lý</h2>
+          <p id="status-desc" class="status-desc">Vui lòng đợi giây lát...</p>
+
+          <div id="comparison-box" class="comparison-box hidden">
+            <span class="label">Mã đối chiếu bảo mật trên PC</span>
+            <span id="comparison-code" class="code">------</span>
+          </div>
+
+          <div id="action-details" class="action-details hidden">
+            <div class="detail-card">
+              <div class="detail-row">
+                <span class="detail-label">Thẻ:</span>
+                <span id="card-masked" class="detail-val font-mono">•••• ----</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Hành động:</span>
+                <span id="action-name" class="detail-val">—</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="pairing-panel" class="card hidden">
+          <div class="panel-header">
+            <h3 class="panel-title">Đặt PIN bảo vệ trên iPhone</h3>
+            <p class="panel-desc">Mã PIN tối thiểu 6 chữ số dùng để xác nhận mọi thao tác mở khóa kho thẻ.</p>
+          </div>
+          <div class="pin-form">
+            <div class="input-field">
+              <label for="pin-input">Mã PIN mới (tối thiểu 6 số)</label>
+              <input id="pin-input" class="pin-input" type="password" inputmode="numeric" autocomplete="new-password" placeholder="••••••" maxlength="16" />
+            </div>
+            <div class="input-field">
+              <label for="pin-confirm">Xác nhận lại mã PIN</label>
+              <input id="pin-confirm" class="pin-input" type="password" inputmode="numeric" autocomplete="new-password" placeholder="••••••" maxlength="16" />
+            </div>
+          </div>
+          <button id="btn-store-pin" class="btn btn-primary" type="button">Lưu PIN & Ghép Nối</button>
+        </section>
+
+        <section id="unlock-panel" class="card hidden">
+          <div class="panel-header">
+            <h3 class="panel-title">Mở khóa bảo vệ iPhone</h3>
+            <p class="panel-desc">Nhập mã PIN đã đặt để xác nhận quyền mở khóa số thẻ.</p>
+          </div>
+          <div class="pin-form">
+            <div class="input-field">
+              <label for="unlock-pin">Mã PIN bảo vệ</label>
+              <input id="unlock-pin" class="pin-input" type="password" inputmode="numeric" autocomplete="current-password" placeholder="••••••" maxlength="16" />
+            </div>
+          </div>
+          <button id="btn-unlock-pin" class="btn btn-primary" type="button">Mở khóa &amp; Duyệt</button>
+        </section>
+
+        <section id="action-buttons" class="buttons-container hidden">
+          <button id="btn-deny" class="btn btn-secondary" type="button">Từ Chối</button>
+        </section>
+      </main>
+
+      <footer class="phone-footer">
+        <div class="security-badge">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+          <span>Chỉ duyệt yêu cầu đúng thẻ và đúng hành động</span>
+        </div>
+      </footer>
+    </div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

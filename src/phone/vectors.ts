@@ -1,0 +1,33 @@
+export const phoneGoldenVectors = {
+  inputs: {
+    expectedOrigin: 'https://anca-pc.local:51888',
+    rpId: 'anca-pc.local',
+  },
+  challenge: {
+    domainTag: 'anca-phone-challenge-v1',
+    descriptor: {
+      protocolVersion: 1,
+      profile: 'V2_PHONE_WEB_PRF',
+      vaultId: 'vault-synthetic-1',
+      keyId: 'key-synthetic-1',
+      protectorId: 'prot-synthetic-1',
+      credentialId: 'cred-synthetic-1',
+      pairingId: 'pair-synthetic-1',
+      requestId: 'req-synthetic-1',
+      nonce: 'nonce-synthetic-1',
+      action: 'COPY_PAN',
+      cardUid: 'card-synthetic-1',
+      recordVersion: 1,
+      safeDisplay: 'Synthetic Card ••••1234 on PC',
+      payloadCommitment: 'commit-synthetic-1',
+      policyEpoch: 1,
+      dataGeneration: 1,
+      bootId: 'boot-synthetic-1',
+      lifecycleGeneration: 1,
+      issuedAt: 1776500000000,
+      expiresAt: 1776500090000,
+    },
+    challengeHex: '6a47b3120b41656fd10502c3d50c96c213ea87f6f020cd7fad4c7d38551ae916',
+    challengeBase64url: 'akezEgtBZW_RBQLD1QyWwhPqh_bwIM1_rUx9OFUa6RY',
+  },
+} as const;
