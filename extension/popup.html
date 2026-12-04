@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="vi">
+<head><meta charset="utf-8"><title>Anca - Browser Sessions</title><link rel="stylesheet" href="popup.css"></head>
+<body>
+  <h1>Đồng bộ phiên → Anca</h1>
+  <label for="provider">Dịch vụ</label><select id="provider"><option value="commandcode">Command Code</option><option value="opencode">OpenCode Go</option><option value="claude">Claude (Claude2API)</option></select>
+  <p>Đăng nhập dịch vụ đã chọn bằng đúng tài khoản Google trên profile trình duyệt này.</p>
+  <ol><li>Mở Anca → Quota → Kết nối trình duyệt.</li><li>Nhập đúng email và copy mã kết nối.</li><li>Dán mã bên dưới, bấm Kết nối.</li></ol>
+  <div id="workspace-section" hidden><label for="workspace">Workspace OpenCode Go</label><select id="workspace"><option value="">Tải và chọn workspace cần theo dõi</option></select><button id="load-workspaces">Tải workspace</button></div>
+  <form id="pair-form"><label for="code">Mã kết nối (hết hạn sau 5 phút)</label><input id="code" type="password" autocomplete="off" required maxlength="64"><button type="submit">Kết nối</button></form>
+  <div class="actions"><button id="login">Mở đăng nhập</button><button id="sync">Đồng bộ ngay</button></div>
+  <p id="account"></p><p id="status" role="status" aria-live="polite"></p>
+  <p class="hint">Mỗi profile kết nối một tài khoản cho mỗi dịch vụ. Cookie tự đồng bộ khi thay đổi và mỗi phút. Khi phiên hết hạn, extension thử làm mới rồi mở tab đăng nhập nếu cần; Google có thể yêu cầu bạn xác nhận.</p>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

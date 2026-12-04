@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Anca - Browser Sessions",
+  "version": "1.1.0",
+  "description": "Đồng bộ phiên Command Code, OpenCode và Claude (Claude2API) với ứng dụng Anca trên máy này.",
+  "minimum_chrome_version": "120",
+  "incognito": "not_allowed",
+  "permissions": ["cookies", "storage", "alarms"],
+  "host_permissions": ["https://commandcode.ai/*", "https://api.commandcode.ai/*", "https://opencode.ai/*", "https://claude.ai/*", "https://*.claude.ai/*", "http://127.0.0.1/*"],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "action": { "default_title": "Anca - Browser Sessions", "default_popup": "popup.html" },
+  "content_security_policy": { "extension_pages": "script-src 'self'; object-src 'none'" }
+}
